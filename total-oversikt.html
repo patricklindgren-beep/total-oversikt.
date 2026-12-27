@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f160e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Total oversikt">
+<title>Total oversikt</title>
+<style>
+:root{--bg:#0f160e;--card:#182016;--card2:#1e2a1c;--gold:#b8a070;--text:#f5f2ea;--muted:#aaa493;--line:#30402b;--red:#c87870;--green:#8cba85}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:calc(env(safe-area-inset-top) + 12px) 18px 13px;background:#0c120b;border-bottom:1px solid #263322;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:17px}.brand small{color:var(--gold);font-size:11px;display:block;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+main{max-width:650px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h1{font-size:26px;margin:3px 0 14px;letter-spacing:-.4px}h2{font-size:18px;margin:22px 0 10px}h3{font-size:15px;margin:14px 0 8px}
+.muted,.hint{color:var(--muted)}.hint{font-size:12px;line-height:1.45}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:650;font-size:14px;background:var(--gold);color:#17130c;cursor:pointer}
+button.secondary{background:#253322;color:var(--text);border:1px solid #3b5035}button.danger{background:#4a2925;color:#fff}button.small{padding:8px 11px;font-size:12px;border-radius:9px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.actions>*{flex:1}
+.hero{background:linear-gradient(145deg,#202d1d,#151e13);border:1px solid #30402b;border-radius:17px;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px}.stat label{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--gold);font-size:21px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row.wrap{flex-wrap:wrap}.right{text-align:right}
+.product{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:9px 0;cursor:pointer}
+.product .pname{font-size:16px;font-weight:700;flex:1}.qty{font-size:26px;font-weight:750;color:var(--gold);text-align:right}.tiny{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#1e2a1c;color:var(--text);padding:12px;font:inherit;margin:5px 0 10px;min-width:0}
+label{font-size:12px;color:var(--muted);display:block;margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lineitem{display:grid;grid-template-columns:minmax(0,2fr) .75fr 1fr 36px;gap:6px;align-items:center;margin:7px 0}.lineitem input,.lineitem select{margin:0;padding:10px 7px;font-size:13px}.lineitem button{padding:9px 0}
+.listrow{padding:13px 0;border-bottom:1px solid #2a3626}.listrow:last-child{border:0}
+nav{position:fixed;z-index:8;bottom:0;left:0;right:0;background:#0c120b;border-top:1px solid #263322;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px calc(env(safe-area-inset-bottom) + 8px)}
+nav button{background:none;color:var(--muted);padding:8px 2px;font-size:11px;font-weight:500}nav button.active{color:var(--gold)}nav span{display:block;font-size:19px;margin-bottom:3px}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:none;align-items:flex-end}.modal.open{display:flex}.sheet{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:92dvh;overflow:auto;border-top:1px solid var(--line);padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.sheethead{display:flex;justify-content:space-between;align-items:center}.sheethead h2{margin:0 0 10px}.close{background:#2b3827;color:var(--text);padding:8px 12px}
+.empty{text-align:center;color:var(--muted);padding:35px 10px}.tag{font-size:11px;border-radius:20px;padding:4px 8px;background:#293a25;color:#c7d5bf}.unpaid{color:var(--red)}.paid{color:var(--green)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.hidden{display:none!important}
+@media(min-width:650px){.sheet{max-width:650px;margin:auto;border-radius:20px}.modal{align-items:center;padding:20px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><small>Personlig lager og økonomi</small><span id="appTitle">Total oversikt</span></div><div style="display:flex;gap:6px"><button class="secondary small" onclick="document.getElementById('restoreFile').click()">Importer</button><button class="secondary small" onclick="backup()">Eksporter</button></div></header>
+<main>
+<section id="home" class="page active">
+ <div class="hero"><div class="row"><h1>På lager nå</h1><button class="small" onclick="openProduct()">+ Produkt</button></div><div id="stockList"></div><p class="hint">Trykk på et produkt for innkjøps- og salgshistorikk.</p></div>
+ <div class="actions"><button onclick="openSale()">+ Nytt salg</button><button class="secondary" onclick="openOrder()">+ Vareinnkjøp</button></div>
+ <div class="stats">
+  <div class="stat"><label>Lagerverdi</label><strong id="sStock">0 kr</strong></div>
+  <div class="stat"><label>Ubetalt fra kunder</label><strong id="sUnpaid">0 kr</strong></div>
+  <div class="stat"><label>Omsetning totalt</label><strong id="sRevenue">0 kr</strong></div>
+  <div class="stat"><label>Bruttofortjeneste</label><strong id="sProfit">0 kr</strong></div>
+ </div>
+ <p class="hint">Regnskapet bruker bevegelig veid gjennomsnittskost. Innkjøp og salg beholdes som separate historiske bilag.</p>
+</section>
+<section id="sales" class="page"><div class="row"><h1>Salg</h1><button class="small" onclick="openSale()">+ Nytt salg</button></div><input id="saleSearch" placeholder="Søk kjøper eller produkt" oninput="renderSales()"><div id="salesList"></div></section>
+<section id="orders" class="page"><div class="row"><h1>Innkjøp</h1><button class="small" onclick="openOrder()">+ Nytt innkjøp</button></div><input id="orderSearch" placeholder="Søk leverandør eller produkt" oninput="renderOrders()"><div id="ordersList"></div></section>
+<section id="accounts" class="page"><h1>Regnskap</h1><div class="stats">
+ <div class="stat"><label>Omsetning</label><strong id="aRevenue">0 kr</strong></div><div class="stat"><label>Varekost solgte varer</label><strong id="aCost">0 kr</strong></div><div class="stat"><label>Bruttofortjeneste</label><strong id="aProfit">0 kr</strong></div><div class="stat"><label>Bruttomargin</label><strong id="aMargin">0 %</strong></div><div class="stat"><label>Innkjøp totalt</label><strong id="aPurchases">0 kr</strong></div><div class="stat"><label>Ekstra innkjøpskostnader</label><strong id="aExtras">0 kr</strong></div>
+ </div><h2>Regnskap per år</h2><select id="yearSelect" onchange="renderAccounts()"></select><div class="stats">
+ <div class="stat"><label>Omsetning</label><strong id="yRevenue">0 kr</strong></div><div class="stat"><label>Varekost solgte varer</label><strong id="yCost">0 kr</strong></div><div class="stat"><label>Bruttofortjeneste</label><strong id="yProfit">0 kr</strong></div><div class="stat"><label>Innkjøp i året</label><strong id="yPurchases">0 kr</strong></div>
+ </div><h2>Forhold mellom innkjøp og salg</h2><div class="card" id="comparison"></div><p class="hint">Bruttofortjeneste = omsetning minus kostprisen på varene som er solgt. Innkjøp som fortsatt ligger på lager, blir ikke belastet som varekostnad før varen selges. Dette er en driftsoversikt, ikke et komplett lovpålagt årsregnskap.</p></section>
+</main>
+<nav><button class="active" data-page="home" onclick="page('home',this)"><span>▦</span>Lager</button><button data-page="sales" onclick="page('sales',this)"><span>↗</span>Salg</button><button data-page="orders" onclick="page('orders',this)"><span>＋</span>Innkjøp</button><button data-page="accounts" onclick="page('accounts',this)"><span>◫</span>Regnskap</button></nav>
+<div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Registrering</h2><button class="close" onclick="closeModal()">Lukk</button></div><div id="modalBody"></div></div></div>
+<input type="file" id="restoreFile" accept="application/json" class="hidden" onchange="restoreBackup(event)">
+<script>
+const KEY='total-oversikt-v2';
+let db={name:'Total oversikt',types:[],products:[],orders:[],sales:[]}, editing=null, detailId=null, ledger={};
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const money=n=>Math.round(Number(n)||0).toLocaleString('nb-NO')+' kr';
+const num=id=>Number(document.getElementById(id)?.value)||0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY)||'null');if(x)db=x;}catch(e){alert('Lagringsdata kunne ikke leses. Gjenopprett fra sikkerhetskopi.')}recalc();render();}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));recalc();render();}
+function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));if(id==='accounts')renderAccounts();}
+function product(id){return db.products.find(p=>p.id===id)}
+function recalc(){
+ ledger={};db.products.forEach(p=>ledger[p.id]={qty:0,value:0,bought:0,sold:0,revenue:0,cost:0,history:[]});
+ let events=[];
+ db.orders.forEach(o=>events.push({date:o.date||'',kind:0,id:o.id,obj:o}));
+ db.sales.forEach(s=>events.push({date:s.date||'',kind:1,id:s.id,obj:s}));
+ events.sort((a,b)=>a.date.localeCompare(b.date)||a.kind-b.kind||a.id-b.id);
+ for(const ev of events){
+  if(ev.kind===0){
+   const o=ev.obj,base=o.items.reduce((s,i)=>s+i.qty*i.unitPrice,0),extras=o.extras.reduce((s,e)=>s+e.amount,0);
+   o.items.forEach(i=>{let l=ledger[i.productId];if(!l)return;let raw=i.qty*i.unitPrice,allocated=base>0?extras*raw/base:0,cost=raw+allocated;l.qty+=i.qty;l.value+=cost;l.bought+=i.qty;l.minQty=Math.min(l.minQty,l.qty);l.history.push({type:'Innkjøp',date:o.date,qty:i.qty,price:i.unitPrice,total:cost,ref:o.id});});
+  }else{
+   const s=ev.obj;s.computedCost=0;
+   s.items.forEach(i=>{let l=ledger[i.productId];if(!l)return;let avg=l.qty>0?l.value/l.qty:0,cost=avg*i.qty;l.qty-=i.qty;l.value-=cost;l.minQty=Math.min(l.minQty,l.qty);if(l.qty<0.000001){l.qty=0;l.value=0;}l.sold+=i.qty;l.cost+=cost;l.revenue+=i.qty*i.unitPrice;s.computedCost+=cost;l.history.push({type:'Salg',date:s.date,qty:i.qty,price:i.unitPrice,total:i.qty*i.unitPrice,ref:s.id});});
+  }
+ }
+}
+function render(){
+ document.getElementById('appTitle').textContent=db.name||'Total oversikt';
+ let stock='',stockValue=0;db.products.forEach(p=>{let l=ledger[p.id]||{qty:0,value:0};stockValue+=l.value;stock+=`<div class="product" onclick="showProduct(${p.id})"><div class="pname">${esc(p.name)}<div class="tiny">${esc(p.type||'Uten type')}</div></div><div class="right"><div class="qty">${l.qty}</div><div class="tiny">på lager</div></div></div>`});
+ document.getElementById('stockList').innerHTML=stock||'<div class="empty">Ingen produkter ennå. Opprett et produkt for å starte.</div>';
+ let rev=db.sales.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0),cost=db.sales.reduce((a,s)=>a+(s.computedCost||0),0),unpaid=db.sales.filter(s=>!s.paid).reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0);
+ set('sStock',money(stockValue));set('sUnpaid',money(unpaid));set('sRevenue',money(rev));set('sProfit',money(rev-cost));
+ renderSales();renderOrders();renderAccounts();
+}
+function set(id,v){let e=document.getElementById(id);if(e)e.textContent=v}
+function renderSales(){let q=(document.getElementById('saleSearch')?.value||'').toLowerCase();let arr=[...db.sales].sort((a,b)=>b.date.localeCompare(a.date));let html=arr.filter(s=>(s.buyer||'').toLowerCase().includes(q)||s.items.some(i=>(product(i.productId)?.name||'').toLowerCase().includes(q))).map(s=>{let total=s.items.reduce((a,i)=>a+i.qty*i.unitPrice,0);return `<div class="card"><div class="row"><strong>${esc(s.buyer||'Salg')}</strong><span class="tag ${s.paid?'paid':'unpaid'}">${s.paid?'Betalt':'Ubetalt'}</span></div><div class="tiny">${esc(s.date)} · ${s.items.map(i=>esc(product(i.productId)?.name||'Slettet produkt')+' × '+i.qty).join(', ')}</div><div class="row" style="margin-top:10px"><strong>${money(total)}</strong><button class="secondary small" onclick="editSale(${s.id})">Rediger</button></div></div>`}).join('');document.getElementById('salesList').innerHTML=html||'<div class="empty">Ingen salg registrert.</div>'}
+function renderOrders(){let q=(document.getElementById('orderSearch')?.value||'').toLowerCase();let arr=[...db.orders].sort((a,b)=>b.date.localeCompare(a.date));let html=arr.filter(o=>(o.supplier||'').toLowerCase().includes(q)||o.items.some(i=>(product(i.productId)?.name||'').toLowerCase().includes(q))).map(o=>{let total=o.items.reduce((a,i)=>a+i.qty*i.unitPrice,0)+o.extras.reduce((a,e)=>a+e.amount,0);return `<div class="card"><strong>${esc(o.supplier||'Innkjøp')}</strong><div class="tiny">${esc(o.date)} · ${o.items.map(i=>esc(product(i.productId)?.name||'Slettet produkt')+' × '+i.qty+' à '+money(i.unitPrice)).join(', ')}</div><div class="row" style="margin-top:10px"><strong>${money(total)}</strong><button class="secondary small" onclick="editOrder(${o.id})">Rediger</button></div></div>`}).join('');document.getElementById('ordersList').innerHTML=html||'<div class="empty">Ingen innkjøp registrert.</div>'}
+function renderAccounts(){let years=[...new Set([...db.sales.map(s=>s.date.slice(0,4)),...db.orders.map(o=>o.date.slice(0,4))])].filter(Boolean).sort().reverse();let sel=document.getElementById('yearSelect'),old=sel.value;sel.innerHTML=years.map(y=>`<option>${y}</option>`).join('')||`<option>${new Date().getFullYear()}</option>`;if(years.includes(old))sel.value=old;
+ const revenue=db.sales.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0),cost=db.sales.reduce((a,s)=>a+(s.computedCost||0),0),purchases=db.orders.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0),extras=db.orders.reduce((a,o)=>a+o.extras.reduce((b,e)=>b+e.amount,0),0);
+ set('aRevenue',money(revenue));set('aCost',money(cost));set('aProfit',money(revenue-cost));set('aMargin',revenue?Math.round((revenue-cost)/revenue*100)+' %':'0 %');set('aPurchases',money(purchases));set('aExtras',money(extras));
+ let y=sel.value,ys=db.sales.filter(s=>s.date.startsWith(y)),yo=db.orders.filter(o=>o.date.startsWith(y)),yr=ys.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0),yc=ys.reduce((a,s)=>a+(s.computedCost||0),0),yp=yo.reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty*i.unitPrice,0),0)+yo.reduce((a,o)=>a+o.extras.reduce((b,e)=>b+e.amount,0),0);
+ set('yRevenue',money(yr));set('yCost',money(yc));set('yProfit',money(yr-yc));set('yPurchases',money(yp));document.getElementById('comparison').innerHTML=`<div class="row"><span>Innkjøp registrert i ${y}</span><strong>${money(yp)}</strong></div><hr><div class="row"><span>Omsetning i ${y}</span><strong>${money(yr)}</strong></div><hr><div class="row"><span>Varekost for salg i ${y}</span><strong>${money(yc)}</strong></div><hr><div class="row"><span>Bruttofortjeneste i ${y}</span><strong>${money(yr-yc)}</strong></div>`;
+}
+function showProduct(id){let p=product(id),l=ledger[id];if(!p)return;detailId=id;let hist=l.history.slice().reverse().map(h=>`<div class="listrow"><div class="row"><strong>${h.type}</strong><span>${esc(h.date)}</span></div><div class="tiny">${h.qty} stk · ${money(h.price)} per stk · ${money(h.total)} totalt</div></div>`).join('');modal('Produkt: '+esc(p.name),`<div class="stats"><div class="stat"><label>På lager</label><strong>${l.qty} stk</strong></div><div class="stat"><label>Innkjøpt totalt</label><strong>${l.bought} stk</strong></div><div class="stat"><label>Solgt totalt</label><strong>${l.sold} stk</strong></div><div class="stat"><label>Omsetning</label><strong>${money(l.revenue)}</strong></div></div><h3>Historikk</h3>${hist||'<p class="hint">Ingen bevegelser.</p>'}<div class="actions"><button class="secondary" onclick="renameProduct(${id})">Endre produkt</button><button class="danger" onclick="deleteProduct(${id})">Slett produkt</button></div>`)}
+function modal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function openProduct(){modal('Nytt produkt',`<label>Produktnavn</label><input id="pName" placeholder="Produktnavn"><label>Type / kategori</label><input id="pType" placeholder="F.eks. Elektronikk"><div class="actions"><button onclick="saveProduct()">Lagre produkt</button></div>`)}
+function saveProduct(){let name=document.getElementById('pName').value.trim();if(!name)return alert('Skriv inn produktnavn.');db.products.push({id:Date.now(),name,type:document.getElementById('pType').value.trim()});persist();closeModal()}
+function renameProduct(id){let p=product(id),n=prompt('Nytt produktnavn:',p.name);if(n?.trim()){p.name=n.trim();persist();showProduct(id)}}
+function deleteProduct(id){if(db.orders.some(o=>o.items.some(i=>i.productId===id))||db.sales.some(s=>s.items.some(i=>i.productId===id)))return alert('Produktet har historikk og kan ikke slettes.');if(confirm('Slette produktet?')){db.products=db.products.filter(p=>p.id!==id);persist();closeModal()}}
+function itemRows(kind,items){let cls=kind==='order'?'oi':'si';return `<div id="itemRows">${items.map(i=>itemRow(kind,i)).join('')}</div><button class="secondary small" onclick="addItemRow('${kind}')">+ Legg til produktlinje</button>`}
+function itemRow(kind,i={productId:db.products[0]?.id,qty:1,unitPrice:0}){let c=kind==='order'?'oi':'si';return `<div class="lineitem"><select class="${c}prod">${db.products.map(p=>`<option value="${p.id}" ${p.id===i.productId?'selected':''}>${esc(p.name)}</option>`).join('')}</select><input class="${c}qty" type="number" min="1" step="1" value="${i.qty}" placeholder="Antall"><input class="${c}price" type="number" min="0" step="0.01" value="${i.unitPrice}" placeholder="Pris/stk"><button class="danger" onclick="this.parentElement.remove()">×</button></div>`}
+function addItemRow(kind){document.getElementById('itemRows').insertAdjacentHTML('beforeend',itemRow(kind))}
+function collectItems(kind){let c=kind==='order'?'oi':'si';return [...document.querySelectorAll('.lineitem')].filter(r=>r.querySelector('.'+c+'prod')).map(r=>({productId:Number(r.querySelector('.'+c+'prod').value),qty:Number(r.querySelector('.'+c+'qty').value),unitPrice:Number(r.querySelector('.'+c+'price').value)})).filter(i=>i.productId&&i.qty>0&&i.unitPrice>=0)}
+function openOrder(id=null){if(!db.products.length)return alert('Opprett minst ett produkt først.');editing=id;let o=id?db.orders.find(x=>x.id===id):null;let items=o?.items||[{productId:db.products[0].id,qty:1,unitPrice:0}],extras=o?.extras||[];modal(id?'Rediger innkjøp':'Nytt innkjøp',`<label>Leverandør</label><input id="oSupplier" value="${esc(o?.supplier||'')}" placeholder="Leverandør"><label>Dato</label><input id="oDate" type="date" value="${o?.date||today()}"><h3>Produkter · antall og pris per stykk</h3>${itemRows('order',items)}<h3>Andre kostnader</h3><div id="extraRows">${extras.map(e=>extraRow(e)).join('')}</div><button class="secondary small" onclick="addExtraRow()">+ Legg til kostnad</button><div class="actions"><button onclick="saveOrder()">Lagre innkjøp</button>${id?`<button class="danger" onclick="deleteOrder(${id})">Slett</button>`:''}</div><p class="hint">Ekstra kostnader fordeles på produktene etter innkjøpsverdi.</p>`)}
+function extraRow(e={desc:'',amount:0}){return `<div class="lineitem" style="grid-template-columns:2fr 1fr 36px"><input class="exDesc" value="${esc(e.desc)}" placeholder="Frakt, toll, mva…"><input class="exAmount" type="number" min="0" step=".01" value="${e.amount}" placeholder="Beløp"><button class="danger" onclick="this.parentElement.remove()">×</button></div>`}
+function addExtraRow(){document.getElementById('extraRows').insertAdjacentHTML('beforeend',extraRow())}
+function saveOrder(){let items=collectItems('order');if(!items.length)return alert('Legg til minst én produktlinje med antall.');let previous=editing?JSON.parse(JSON.stringify(db.orders.find(x=>x.id===editing))):null;let o={id:editing||Date.now(),supplier:document.getElementById('oSupplier').value.trim(),date:document.getElementById('oDate').value,items,extras:[...document.querySelectorAll('.exDesc')].map((e,i)=>({desc:e.value,amount:Number(document.querySelectorAll('.exAmount')[i].value)||0})).filter(e=>e.desc&&e.amount>0)};if(editing)db.orders[db.orders.findIndex(x=>x.id===editing)]=o;else db.orders.push(o);recalc();let issue=validateStock();if(issue){if(editing){let ix=db.orders.findIndex(x=>x.id===editing);if(ix>=0)db.orders[ix]=previous;}else db.orders.pop();recalc();return alert(issue+' Endringen ble ikke lagret.');}editing=null;persist();closeModal()}
+function deleteOrder(id){if(!confirm('Slette dette innkjøpet? Lager og regnskap beregnes på nytt.'))return;db.orders=db.orders.filter(o=>o.id!==id);recalc();let issue=validateStock();if(issue){alert(issue+' Innkjøpet kan ikke slettes.');return;}persist();closeModal()}
+function openSale(id=null){if(!db.products.length)return alert('Opprett produkter og registrer innkjøp først.');editing=id;let s=id?db.sales.find(x=>x.id===id):null;modal(id?'Rediger salg':'Nytt salg',`<label>Kjøper</label><input id="sBuyer" value="${esc(s?.buyer||'')}" placeholder="Kjøper"><label>Dato</label><input id="sDate" type="date" value="${s?.date||today()}"><label><input id="sPaid" type="checkbox" style="width:auto;margin-right:7px" ${s?.paid!==false?'checked':''}>Betalt</label><h3>Produkter · antall og salgspris per stykk</h3>${itemRows('sale',s?.items||[{productId:db.products[0].id,qty:1,unitPrice:0}])}<div class="actions"><button onclick="saveSale()">Lagre salg</button>${id?`<button class="danger" onclick="deleteSale(${id})">Slett</button>`:''}</div>`)}
+function validateStock(){let bad=[];Object.entries(ledger).forEach(([id,l])=>{if(l.minQty<-.00001)bad.push(product(Number(id))?.name||'Produkt')});return bad.length?'Lagerbeholdningen blir negativ for: '+bad.join(', ')+'. Kontroller datoer og antall.':''}
+function saveSale(){let items=collectItems('sale');if(!items.length)return alert('Legg til minst én produktlinje.');let previous=editing?JSON.parse(JSON.stringify(db.sales.find(x=>x.id===editing))):null;let s={id:editing||Date.now(),buyer:document.getElementById('sBuyer').value.trim(),date:document.getElementById('sDate').value,paid:document.getElementById('sPaid').checked,items};let idx=db.sales.findIndex(x=>x.id===editing);if(editing)db.sales[idx]=s;else db.sales.push(s);recalc();let issue=validateStock();if(issue){if(editing)db.sales[idx]=previous;else db.sales=db.sales.filter(x=>x.id!==s.id);recalc();return alert(issue+' Salget ble ikke lagret.');}editing=null;persist();closeModal()}
+function editSale(id){openSale(id)}function editOrder(id){openOrder(id)}
+function deleteSale(id){if(!confirm('Slette salget?'))return;db.sales=db.sales.filter(s=>s.id!==id);persist();closeModal()}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='total-oversikt-sikkerhetskopi-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.products||!x.orders||!x.sales)throw Error();if(!confirm('Erstatt alle data med sikkerhetskopien?'))return;db=x;persist();alert('Sikkerhetskopien er importert.')}catch(err){alert('Filen er ikke en gyldig sikkerhetskopi.')}};r.readAsText(f);e.target.value=''}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+load();
+</script>
+</body></html>
